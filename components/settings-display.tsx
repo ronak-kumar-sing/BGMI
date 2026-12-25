@@ -32,7 +32,7 @@ export function SettingsDisplay({ settings, optimizationTips, device, proPlayer,
         <CardHeader className="pb-2">
           <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
             <CardTitle className="text-white text-xl md:text-2xl">
-              🔫 {proPlayer}'s Settings for {device}
+              🔫 {proPlayer}&apos;s Settings for {device}
             </CardTitle>
             <Badge variant="outline" className="border-yellow-500 text-yellow-500 self-start md:self-auto">
               {ADVISOR_PLAYSTYLES[playstyle]}
@@ -104,7 +104,7 @@ export function SettingsDisplay({ settings, optimizationTips, device, proPlayer,
               <h4 className="font-medium text-white mb-2">Gaming Phone Advantage</h4>
               <p className="text-gray-300 text-sm">
                 Your gaming phone has dedicated hardware triggers and cooling systems. Configure the shoulder triggers
-                for shooting and scoping in your device's gaming center for a significant competitive advantage.
+                for shooting and scoping in your device&apos;s gaming center for a significant competitive advantage.
               </p>
             </div>
           ) : device.includes("iPhone 15 Pro") ||
@@ -123,7 +123,7 @@ export function SettingsDisplay({ settings, optimizationTips, device, proPlayer,
             <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-md">
               <h4 className="font-medium text-white mb-2">Tablet Advantage</h4>
               <p className="text-gray-300 text-sm">
-                Your iPad's larger screen provides better visibility. Consider using a 5-6 finger claw setup to take
+                Your iPad&apos;s larger screen provides better visibility. Consider using a 5-6 finger claw setup to take
                 full advantage of the screen size. Position your device on a stable surface for consistent gyro
                 performance.
               </p>
@@ -132,7 +132,7 @@ export function SettingsDisplay({ settings, optimizationTips, device, proPlayer,
             <ul className="space-y-2">
               <li className="flex items-start gap-2">
                 <span className="text-yellow-500 mt-1">•</span>
-                <span className="text-gray-300">Optimize your device's gaming mode settings specifically for BGMI</span>
+                <span className="text-gray-300">Optimize your device&apos;s gaming mode settings specifically for BGMI</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-yellow-500 mt-1">•</span>

@@ -24,7 +24,7 @@ export function SettingsComparison({ optimizedSettings, originalSettings, proPla
   return (
     <Card className="bg-black/60 border-yellow-500/20">
       <CardHeader>
-        <CardTitle className="text-white">Comparing Your Settings with {proPlayer}'s Original Setup</CardTitle>
+        <CardTitle className="text-white">Comparing Your Settings with {proPlayer}&apos;s Original Setup</CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
         {settingGroups.map((group, groupIndex) => (

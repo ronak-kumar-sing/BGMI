@@ -93,9 +93,9 @@ export function HeroSection() {
       try {
         const data = JSON.parse(event.data);
         if (data.event === 'onStateChange' && data.info === 0) {
-          toggleTrailer();
+          setShowTrailer(false);
         }
-      } catch (e) {
+      } catch {
         // Ignore parsing errors
       }
     };

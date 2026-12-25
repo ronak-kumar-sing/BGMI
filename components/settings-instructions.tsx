@@ -40,7 +40,7 @@ export function SettingsInstructions({ device }: SettingsInstructionsProps) {
                 <div>
                   <h3 className="text-white font-medium mb-1">Navigate to Sensitivity Settings</h3>
                   <p className="text-gray-300 text-sm">
-                    Go to the "Sensitivity" tab, then select "Sensitivity" again from the submenu.
+                    Go to the &quot;Sensitivity&quot; tab, then select &quot;Sensitivity&quot; again from the submenu.
                   </p>
                 </div>
               </div>
@@ -65,7 +65,7 @@ export function SettingsInstructions({ device }: SettingsInstructionsProps) {
                 <div>
                   <h3 className="text-white font-medium mb-1">Apply and Save</h3>
                   <p className="text-gray-300 text-sm">
-                    Tap "Apply" and then "Save" to confirm the new sensitivity settings.
+                    Tap &quot;Apply&quot; and then &quot;Save&quot; to confirm the new sensitivity settings.
                   </p>
                 </div>
               </div>
