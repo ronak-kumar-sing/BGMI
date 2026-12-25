@@ -119,8 +119,7 @@ export function SettingsAdvisor() {
           BGMI Settings <span className="text-yellow-500">Advisor</span>
         </h1>
         <p className="text-sm md:text-base text-gray-400 mt-2 text-center max-w-2xl px-4">
-          Get personalized sensitivity settings based on pro-player configurations, optimized for your device and
-          playstyle.
+          Adjust a sample sensitivity preset to your play style and skill level, with tips for your device.
         </p>
       </div>
 
