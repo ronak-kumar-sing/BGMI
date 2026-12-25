@@ -89,7 +89,7 @@ export function WeaponComboCompare({ selectedCombos, allCombos, onSelectCombo }:
   return (
     <div className="bg-zinc-900/30 border border-zinc-800/50 rounded-lg p-3 md:p-6">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-6 mb-4 md:mb-6">
-        {combos.map((combo, index) => (
+        {combos.map((combo) => (
           <div key={combo.id} className="bg-zinc-900/50 border border-zinc-800 rounded-lg p-3 md:p-4">
             <div className="flex justify-between items-center mb-2 md:mb-4">
               <h3 className="text-sm md:text-lg font-medium text-amber-500">
@@ -152,7 +152,7 @@ export function WeaponComboCompare({ selectedCombos, allCombos, onSelectCombo }:
                 <div className="text-center text-xs md:text-sm font-medium text-zinc-300">Long</div>
               </div>
 
-              {combos.map((combo, index) => (
+              {combos.map((combo) => (
                 <div key={combo.id} className="grid grid-cols-4 gap-2 md:gap-4 mb-2 md:mb-4">
                   <div className="flex items-center">
                     <div className="w-3 h-3 rounded-full bg-amber-500 mr-2"></div>
@@ -226,7 +226,7 @@ export function WeaponComboCompare({ selectedCombos, allCombos, onSelectCombo }:
           {expandedSection === "recoil" && (
             <div className="p-2 md:p-4 bg-zinc-900/30">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
-                {combos.map((combo, index) => (
+                {combos.map((combo) => (
                   <div key={combo.id} className="bg-zinc-900/70 p-3 md:p-4 rounded border border-zinc-800">
                     <h4 className="text-xs md:text-sm font-medium text-amber-500 mb-2 md:mb-3">
                       {combo.weapons[0]} + {combo.weapons[1]}
@@ -263,7 +263,7 @@ export function WeaponComboCompare({ selectedCombos, allCombos, onSelectCombo }:
           {expandedSection === "attachments" && (
             <div className="p-2 md:p-4 bg-zinc-900/30">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-6">
-                {combos.map((combo, index) => (
+                {combos.map((combo) => (
                   <div key={combo.id}>
                     <h4 className="text-xs md:text-sm font-medium text-amber-500 mb-2 md:mb-3">
                       {combo.weapons[0]} + {combo.weapons[1]}

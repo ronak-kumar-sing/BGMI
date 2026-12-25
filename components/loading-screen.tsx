@@ -29,16 +29,13 @@ export function LoadingScreen({ duration = 5 }: LoadingScreenProps) {
       "Almost ready...",
     ]
 
-    let interval: NodeJS.Timeout
-    let textInterval: NodeJS.Timeout
-
     // Calculate interval based on duration
     const totalSteps = 20 // Divide the loading into 20 steps
     const stepInterval = (duration * 1000) / totalSteps
     const progressIncrement = 100 / totalSteps
 
     // Simulate progress updates
-    interval = setInterval(() => {
+    const interval = setInterval(() => {
       setLoadingProgress((prev) => {
         const newProgress = prev + progressIncrement
         return newProgress >= 100 ? 100 : newProgress
@@ -46,7 +43,7 @@ export function LoadingScreen({ duration = 5 }: LoadingScreenProps) {
     }, stepInterval)
 
     // Change loading text periodically
-    textInterval = setInterval(
+    const textInterval = setInterval(
       () => {
         setLoadingText(loadingTexts[Math.floor(Math.random() * loadingTexts.length)])
       },

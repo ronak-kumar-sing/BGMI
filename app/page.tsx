@@ -3,9 +3,6 @@ import { Header } from "@/components/header"
 import { HeroSection } from "@/components/hero-section"
 import { ProPlayersSection } from "@/components/pro-players-section"
 import { WeaponShowcase } from "@/components/weapon-showcase"
-import { TournamentSection } from "@/components/tournament-section"
-import { FeaturesSection } from "@/components/features-section"
-import { CommunitySection } from "@/components/community-section"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
 import { Sparkles, Smartphone, Gamepad2, Zap, ArrowRight, Crosshair, ShieldCheck, Cpu } from "lucide-react"
@@ -29,13 +26,13 @@ export default function Home() {
           <div className="text-center max-w-3xl mx-auto mb-16">
             <div className="tactical-badge mb-4">
               <Cpu className="h-3.5 w-3.5 text-amber-400" />
-              <ShinyText text="NEXT-GEN AI CALIBRATION SUITE" color="#FFB800" shineColor="#FFFFFF" speed={3} />
+              <ShinyText text="SENSITIVITY TOOLS" color="#FFB800" shineColor="#FFFFFF" speed={3} />
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4">
               Optimize Your <span className="bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 bg-clip-text text-transparent">Combat Gameplay</span>
             </h2>
             <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-              Battlegrounds Mobile India requires razor-sharp responsiveness. Choose between verified pro player baseline setups or customized Gemini 2.0 AI device calibrations.
+              Start from a sample preset, or ask Google Gemini for a setup based on your device and play style.
             </p>
           </div>
 
@@ -48,11 +45,11 @@ export default function Home() {
               <div className="p-7 sm:p-8">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-white/5 border border-white/10 text-slate-300">
-                    DEVICE-OPTIMIZED PRO PRESETS
+                    SAMPLE PRESETS
                   </span>
                   <span className="text-xs font-mono text-amber-400 font-semibold flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    20+ Brands
+                    20 brands
                   </span>
                 </div>
 
@@ -62,7 +59,8 @@ export default function Home() {
                 </h3>
 
                 <p className="text-slate-300 text-xs sm:text-sm leading-relaxed mb-6">
-                  Select your exact smartphone model (iPhone, Samsung, OnePlus, iQOO, ROG, Xiaomi) and playstyle to match against tournament-tested configurations.
+                  Pick your phone, play style, skill level and a sample preset. You get adjusted values and tips for your
+                  phone.
                 </p>
 
                 <div className="space-y-3 mb-8 text-xs text-slate-300 font-mono">
@@ -71,8 +69,8 @@ export default function Home() {
                       <Smartphone className="h-4 w-4" />
                     </div>
                     <div>
-                      <strong className="text-white block font-sans font-semibold">Touch Sampling & Refresh Calibration</strong>
-                      <span className="text-slate-400 text-[11px]">Adapts to 60Hz, 90Hz, and 120Hz displays</span>
+                      <strong className="text-white block font-sans font-semibold">Tips for your phone</strong>
+                      <span className="text-slate-400 text-[11px]">Graphics and control advice by brand or model</span>
                     </div>
                   </div>
 
@@ -81,8 +79,8 @@ export default function Home() {
                       <Zap className="h-4 w-4" />
                     </div>
                     <div>
-                      <strong className="text-white block font-sans font-semibold">Graphics & Thermal Balance</strong>
-                      <span className="text-slate-400 text-[11px]">Prevents frame drops during chaotic end-game circles</span>
+                      <strong className="text-white block font-sans font-semibold">Play style and skill rules</strong>
+                      <span className="text-slate-400 text-[11px]">Fixed adjustments on top of the sample preset</span>
                     </div>
                   </div>
 
@@ -91,8 +89,8 @@ export default function Home() {
                       <Gamepad2 className="h-4 w-4" />
                     </div>
                     <div>
-                      <strong className="text-white block font-sans font-semibold">Claw & Finger Customizer</strong>
-                      <span className="text-slate-400 text-[11px]">Tailored layouts for 2, 3, 4, and 5 finger claw setups</span>
+                      <strong className="text-white block font-sans font-semibold">Side by side comparison</strong>
+                      <span className="text-slate-400 text-[11px]">See every value that changed</span>
                     </div>
                   </div>
                 </div>
@@ -114,13 +112,13 @@ export default function Home() {
               className="glass-panel group !p-0 rounded-2xl overflow-hidden border border-amber-500/30 hover:border-amber-400 transition-all duration-300 flex flex-col justify-between hover:shadow-[0_15px_40px_-10px_rgba(255,184,0,0.3)] hover:-translate-y-1 relative bg-gradient-to-br from-[#0E1424] via-[#0A0E18] to-amber-950/20"
             >
               <div className="absolute top-0 right-0 bg-gradient-to-l from-amber-500 to-yellow-400 text-black text-[10px] font-mono font-extrabold px-3 py-1 rounded-bl-xl shadow-md z-10">
-                <ShinyText text="POWERED BY GEMINI 2.0" color="#000000" shineColor="#FFFFFF" speed={2} />
+                <ShinyText text="USES GOOGLE GEMINI" color="#000000" shineColor="#FFFFFF" speed={2} />
               </div>
 
               <div className="p-7 sm:p-8">
                 <div className="flex items-center justify-between mb-4">
                   <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                    DEEP HEURISTIC AI ENGINE
+                    AI GENERATOR
                   </span>
                 </div>
 
@@ -130,7 +128,8 @@ export default function Home() {
                 </h3>
 
                 <p className="text-slate-300 text-xs sm:text-sm leading-relaxed mb-6">
-                  Experience instant zero-recoil calculation. Powered by Google Gemini 2.0 Flash, this neural optimizer factors in your screen size, DPI, gyro preference, and primary weapons.
+                  Tell it your device, finger layout, play style and gyroscope habit. Google Gemini suggests a setup and
+                  explains it.
                 </p>
 
                 <div className="space-y-3 mb-8 text-xs text-slate-300 font-mono">
@@ -139,8 +138,8 @@ export default function Home() {
                       <Crosshair className="h-4 w-4" />
                     </div>
                     <div>
-                      <strong className="text-white block font-sans font-semibold">Scope-by-Scope Dynamic Recoil</strong>
-                      <span className="text-slate-400 text-[11px]">Individual calibration for Red Dot, 2x, 3x, 4x, 6x, 8x</span>
+                      <strong className="text-white block font-sans font-semibold">Scope by scope values</strong>
+                      <span className="text-slate-400 text-[11px]">Red Dot, 2x, 3x, 4x, 6x and 8x</span>
                     </div>
                   </div>
 
@@ -149,8 +148,8 @@ export default function Home() {
                       <Zap className="h-4 w-4" />
                     </div>
                     <div>
-                      <strong className="text-white block font-sans font-semibold">Gyroscope Micro-Adjustment</strong>
-                      <span className="text-slate-400 text-[11px]">Calculates tilt sensitivity for precision tracking</span>
+                      <strong className="text-white block font-sans font-semibold">Gyroscope values</strong>
+                      <span className="text-slate-400 text-[11px]">Included only when you play with the gyroscope</span>
                     </div>
                   </div>
 
@@ -159,8 +158,8 @@ export default function Home() {
                       <Sparkles className="h-4 w-4" />
                     </div>
                     <div>
-                      <strong className="text-white block font-sans font-semibold">Instant Shareable Cloud Code</strong>
-                      <span className="text-slate-400 text-[11px]">Ready to copy and paste directly into in-game settings</span>
+                      <strong className="text-white block font-sans font-semibold">Copy or download</strong>
+                      <span className="text-slate-400 text-[11px]">Keep the result as plain text</span>
                     </div>
                   </div>
                 </div>
@@ -182,15 +181,6 @@ export default function Home() {
 
       {/* Weapon Showcase */}
       <WeaponShowcase />
-
-      {/* Esports Tournament Circuit */}
-      <TournamentSection />
-
-      {/* Features & Cultural Integration */}
-      <FeaturesSection />
-
-      {/* Community Clan Hub & Diaries */}
-      <CommunitySection />
 
       <Footer />
     </main>

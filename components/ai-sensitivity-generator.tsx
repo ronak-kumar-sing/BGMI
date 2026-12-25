@@ -11,15 +11,16 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
-import { toast } from "@/components/ui/use-toast"
+import { SensitivityCard } from "@/components/sensitivity-card"
+import { formatSensitivity } from "@/lib/format-sensitivity"
+import type { SensitivitySettings } from "@/lib/sensitivity"
+import { CAMERA_MAX, GYRO_MAX, SCOPES, SCOPES_WITH_FREE_LOOK, TEXT_LIMITS } from "@/lib/sensitivity-options"
 import {
   Loader2,
   Copy,
   ArrowLeft,
   Sparkles,
   Download,
-  Share2,
   Info,
   Smartphone,
   Gamepad2,
@@ -36,66 +37,22 @@ import {
 } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { cn } from "@/lib/utils"
-
-// Define the structure for sensitivity settings
-interface SensitivitySettings {
-  camera: {
-    freeLook: number
-    noScope: number
-    redDot: number
-    twoX: number
-    threeX: number
-    fourX: number
-    sixX: number
-    eightX: number
-  }
-  ads: {
-    noScope: number
-    redDot: number
-    twoX: number
-    threeX: number
-    fourX: number
-    sixX: number
-    eightX: number
-  }
-  gyro?: {
-    freeLook: number
-    noScope: number
-    redDot: number
-    twoX: number
-    threeX: number
-    fourX: number
-    sixX: number
-    eightX: number
-  }
-  gyroAds?: {
-    noScope: number
-    redDot: number
-    twoX: number
-    threeX: number
-    fourX: number
-    sixX: number
-    eightX: number
-  }
-  sensitivityCode?: string
-}
 
 // Sample presets for quick selection
 const PRESETS = {
-  "iPhone Pro Max - Aggressive": {
+  iPhone: {
     device: "iPhone 15 Pro Max, 8GB RAM, 120Hz",
     playStyle: "aggressive",
     controlSetup: "4-finger",
     gyroscopeUsage: "always-on",
   },
-  "Samsung S23 - Sniper": {
+  Samsung: {
     device: "Samsung Galaxy S23 Ultra, 12GB RAM, 120Hz",
     playStyle: "sniper",
     controlSetup: "6-finger",
     gyroscopeUsage: "scope-on",
   },
-  "Mid-range Android - Balanced": {
+  Android: {
     device: "Redmi Note 12 Pro, 8GB RAM, 90Hz",
     playStyle: "balanced",
     controlSetup: "3-finger",
@@ -105,13 +62,13 @@ const PRESETS = {
 
 export function AISensitivityGenerator() {
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<string | null>(null)
   const [settings, setSettings] = useState<SensitivitySettings | null>(null)
   const [promptType, setPromptType] = useState<"simple" | "technical">("simple")
   const [activeStep, setActiveStep] = useState(1)
-  const [copySuccess, setCopySuccess] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
   const [showAdvancedOptions, setShowAdvancedOptions] = useState(false)
-  const [presetApplied, setPresetApplied] = useState(false)
 
   // Form state
   const [device, setDevice] = useState("")
@@ -126,158 +83,92 @@ export function AISensitivityGenerator() {
   // Progress tracking
   const totalSteps = 3
   const progress = activeStep === 1 ? 33 : activeStep === 2 ? 66 : 100
+  const basicsComplete = Boolean(device.trim() && playStyle && controlSetup && gyroscopeUsage)
 
-  // Apply preset configuration
   const applyPreset = (presetName: keyof typeof PRESETS) => {
     const preset = PRESETS[presetName]
     setDevice(preset.device)
     setPlayStyle(preset.playStyle)
     setControlSetup(preset.controlSetup)
     setGyroscopeUsage(preset.gyroscopeUsage)
-    setPresetApplied(true)
-
-    toast({
-      title: "Preset Applied",
-      description: `Applied the ${presetName} preset configuration.`,
-      duration: 3000,
-    })
   }
 
-  // Handle form submission
+  // Pressing Enter in step 1 must move on, not reload the page.
+  const handleContinue = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (basicsComplete) setActiveStep(2)
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    setResult(null)
-    setSettings(null)
+    setError(null)
 
     try {
-      const userInfo = {
-        device,
-        playStyle,
-        controlSetup,
-        gyroscopeUsage,
-        currentSettings,
-        gameplayIssues,
-        fpsAndPing,
-        preferredScopesWeapons,
-      }
-
       const response = await fetch("/api/gemini/sensitivity", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userInfo,
+          userInfo: {
+            device,
+            playStyle,
+            controlSetup,
+            gyroscopeUsage,
+            currentSettings,
+            gameplayIssues,
+            fpsAndPing,
+            preferredScopesWeapons,
+          },
           promptType,
         }),
       })
 
-      if (!response.ok) {
-        throw new Error("Failed to generate sensitivity settings")
+      const data = await response.json().catch(() => null)
+      if (!response.ok || !data?.settings) {
+        setError(data?.error ?? "Could not generate settings. Please try again.")
+        return
       }
-
-      const data = await response.json()
       setResult(data.result)
       setSettings(data.settings)
       setActiveStep(3)
-
-      // Show success toast
-      toast({
-        title: "Settings Generated",
-        description: "Your AI-optimized sensitivity settings are ready!",
-        duration: 5000,
-      })
-    } catch (error) {
-      console.error("Error generating sensitivity settings:", error)
-      setResult("Error generating sensitivity settings. Please try again.")
-
-      // Show error toast
-      toast({
-        title: "Generation Failed",
-        description: "There was an error generating your settings. Please try again.",
-        variant: "destructive",
-        duration: 5000,
-      })
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.")
     } finally {
       setLoading(false)
     }
   }
 
-  // Copy to clipboard with visual feedback
-  const copyToClipboard = (text: string, type: string) => {
-    navigator.clipboard.writeText(text)
-    setCopySuccess(type)
-
-    // Show toast notification
-    toast({
-      title: "Copied to Clipboard",
-      description: `${type} has been copied to your clipboard.`,
-      duration: 3000,
-    })
-
-    setTimeout(() => setCopySuccess(null), 2000)
-  }
-
-  // Generate and download settings image
-  const generateSensitivityImage = () => {
-    // In a real implementation, this would generate an image of the settings
-    // For now, we'll just copy the settings as text and show a toast
-    if (settings) {
-      const settingsText = JSON.stringify(settings, null, 2)
-      copyToClipboard(settingsText, "Settings")
-
-      toast({
-        title: "Image Download",
-        description: "This feature would download an image of your settings in a real implementation.",
-        duration: 3000,
-      })
+  const copySettings = async () => {
+    if (!settings) return
+    try {
+      await navigator.clipboard.writeText(formatSensitivity(settings))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setError("Your browser blocked copying. Use the download button instead.")
     }
   }
 
-  // Share settings
-  const shareSettings = () => {
-    if (settings?.sensitivityCode) {
-      // In a real implementation, this would open a share dialog
-      copyToClipboard(settings.sensitivityCode, "Sensitivity Code")
-
-      toast({
-        title: "Share Settings",
-        description: "This feature would open a share dialog in a real implementation.",
-        duration: 3000,
-      })
-    }
+  const downloadSettings = () => {
+    if (!settings) return
+    const url = URL.createObjectURL(new Blob([formatSensitivity(settings)], { type: "text/plain" }))
+    const link = document.createElement("a")
+    link.href = url
+    link.download = "bgmi-sensitivity.txt"
+    link.click()
+    URL.revokeObjectURL(url)
   }
 
-  // Reset form and start over
+  // Start over, keeping the device details.
   const resetForm = () => {
     setActiveStep(1)
     setSettings(null)
     setResult(null)
-    if (presetApplied) {
-      setDevice("")
-      setPlayStyle("")
-      setControlSetup("")
-      setGyroscopeUsage("")
-      setPresetApplied(false)
-    }
+    setError(null)
     setCurrentSettings("")
     setGameplayIssues("")
     setFpsAndPing("")
     setPreferredScopesWeapons("")
-  }
-
-  // Render sensitivity bar with value
-  const renderSensitivityBar = (value: number, max = 100) => {
-    const percentage = (value / max) * 100
-    return (
-      <div className="w-full h-2 bg-gray-800 rounded-full overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-          style={{ width: `${percentage}%` }}
-        ></div>
-      </div>
-    )
   }
 
   return (
@@ -291,8 +182,8 @@ export function AISensitivityGenerator() {
           AI Sensitivity <span className="text-yellow-500">Generator</span>
         </h1>
         <p className="text-gray-400 mt-2 text-center text-sm md:text-base max-w-2xl px-2">
-          Get AI-optimized sensitivity settings tailored to your device, playstyle, and preferences using Gemini 2.0
-          Flash.
+          Get AI-optimized sensitivity settings tailored to your device, playstyle, and preferences using Google
+          Gemini.
         </p>
 
         {/* Progress bar (only show during form steps) */}
@@ -327,64 +218,24 @@ export function AISensitivityGenerator() {
                 <CardDescription className="text-xs md:text-sm">Tell us about your device and how you play BGMI</CardDescription>
               </div>
               <div className="flex flex-wrap gap-2">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 text-xs md:text-sm h-8"
-                        onClick={() => applyPreset("iPhone Pro Max - Aggressive")}
-                      >
-                        iPhone
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="text-xs">Apply iPhone Pro Max preset (Aggressive)</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 text-xs md:text-sm h-8"
-                        onClick={() => applyPreset("Samsung S23 - Sniper")}
-                      >
-                        Samsung
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="text-xs">Apply Samsung S23 Ultra preset (Sniper)</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 text-xs md:text-sm h-8"
-                        onClick={() => applyPreset("Mid-range Android - Balanced")}
-                      >
-                        Android
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="text-xs">Apply mid-range Android preset (Balanced)</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                {(Object.keys(PRESETS) as (keyof typeof PRESETS)[]).map((name) => (
+                  <Button
+                    key={name}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 text-xs md:text-sm h-8"
+                    onClick={() => applyPreset(name)}
+                    aria-label={`Fill the form with the ${name} sample`}
+                  >
+                    {name}
+                  </Button>
+                ))}
               </div>
             </div>
           </CardHeader>
           <CardContent className="px-4 md:px-6">
-            <form className="space-y-4 md:space-y-6">
+            <form onSubmit={handleContinue} className="space-y-4 md:space-y-6">
               <div className="space-y-4">
                 <div>
                   <Label htmlFor="device" className="flex items-center">
@@ -395,6 +246,7 @@ export function AISensitivityGenerator() {
                     id="device"
                     value={device}
                     onChange={(e) => setDevice(e.target.value)}
+                    maxLength={TEXT_LIMITS.device}
                     placeholder="e.g., Samsung Galaxy S23 Ultra, 12GB RAM, 120Hz"
                     className="bg-black/40 border-yellow-500/20 mt-1"
                   />
@@ -493,9 +345,8 @@ export function AISensitivityGenerator() {
 
               <div className="pt-2">
                 <Button
-                  type="button"
-                  onClick={() => setActiveStep(2)}
-                  disabled={!device || !playStyle || !controlSetup || !gyroscopeUsage}
+                  type="submit"
+                  disabled={!basicsComplete}
                   className="w-full bg-yellow-500 text-black hover:bg-yellow-600 text-sm md:text-base"
                 >
                   Continue
@@ -578,7 +429,8 @@ export function AISensitivityGenerator() {
                     id="currentSettings"
                     value={currentSettings}
                     onChange={(e) => setCurrentSettings(e.target.value)}
-                    placeholder="Enter your current sensitivity values or sensitivity code (e.g., 1-7416-1924-8623-4658-451)"
+                    maxLength={TEXT_LIMITS.currentSettings}
+                    placeholder="Enter your current values, e.g. Red Dot ADS 55, 3x ADS 25"
                     className="bg-black/40 border-yellow-500/20 min-h-[80px] mt-1"
                   />
                 </div>
@@ -594,6 +446,7 @@ export function AISensitivityGenerator() {
                         id="gameplayIssues"
                         value={gameplayIssues}
                         onChange={(e) => setGameplayIssues(e.target.value)}
+                        maxLength={TEXT_LIMITS.gameplayIssues}
                         placeholder="e.g., aim drift, unstable recoil, difficulty with 3x/6x scopes, lag in close combat"
                         className="bg-black/40 border-yellow-500/20 min-h-[80px] mt-1"
                       />
@@ -608,6 +461,7 @@ export function AISensitivityGenerator() {
                         id="fpsAndPing"
                         value={fpsAndPing}
                         onChange={(e) => setFpsAndPing(e.target.value)}
+                        maxLength={TEXT_LIMITS.fpsAndPing}
                         placeholder="e.g., 45 FPS, 178 ping"
                         className="bg-black/40 border-yellow-500/20 mt-1"
                       />
@@ -622,6 +476,7 @@ export function AISensitivityGenerator() {
                         id="preferredScopesWeapons"
                         value={preferredScopesWeapons}
                         onChange={(e) => setPreferredScopesWeapons(e.target.value)}
+                        maxLength={TEXT_LIMITS.preferredScopesWeapons}
                         placeholder="e.g., prefer Red Dot, 3x, 6x, SMGs, ARs, snipers"
                         className="bg-black/40 border-yellow-500/20 min-h-[80px] mt-1"
                       />
@@ -629,6 +484,12 @@ export function AISensitivityGenerator() {
                   </>
                 )}
               </div>
+
+              {error && (
+                <p role="alert" className="rounded-md border border-red-500/50 bg-red-500/10 p-3 text-sm text-red-300">
+                  {error}
+                </p>
+              )}
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <Button
@@ -679,93 +540,24 @@ export function AISensitivityGenerator() {
                   </CardDescription>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => copyToClipboard(JSON.stringify(settings, null, 2), "All Values")}
-                          className={cn(
-                            "border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 h-8",
-                            copySuccess === "All Values" && "bg-green-500/20 border-green-500 text-green-500",
-                          )}
-                        >
-                          {copySuccess === "All Values" ? (
-                            <CheckCircle className="h-3 w-3 md:h-4 md:w-4" />
-                          ) : (
-                            <Copy className="h-3 w-3 md:h-4 md:w-4" />
-                          )}
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-xs">Copy all values</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-
-                  {settings.sensitivityCode && (
-                    <TooltipProvider>
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => copyToClipboard(settings.sensitivityCode || "", "Sensitivity Code")}
-                            className={cn(
-                              "border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 h-8",
-                              copySuccess === "Sensitivity Code" && "bg-green-500/20 border-green-500 text-green-500",
-                            )}
-                          >
-                            {copySuccess === "Sensitivity Code" ? (
-                              <CheckCircle className="h-3 w-3 md:h-4 md:w-4" />
-                            ) : (
-                              <Copy className="h-3 w-3 md:h-4 md:w-4" />
-                            )}
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p className="text-xs">Copy sensitivity code</p>
-                        </TooltipContent>
-                      </Tooltip>
-                    </TooltipProvider>
-                  )}
-
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={generateSensitivityImage}
-                          className="border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 h-8"
-                        >
-                          <Download className="h-3 w-3 md:h-4 md:w-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-xs">Save as image</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
-
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={shareSettings}
-                          className="border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 h-8"
-                        >
-                          <Share2 className="h-3 w-3 md:h-4 md:w-4" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="text-xs">Share settings</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={copySettings}
+                    className="border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 h-8"
+                  >
+                    {copied ? <CheckCircle className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+                    {copied ? "Copied" : "Copy"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={downloadSettings}
+                    className="border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 h-8"
+                  >
+                    <Download className="mr-2 h-4 w-4" />
+                    Download
+                  </Button>
                 </div>
               </div>
             </CardHeader>
@@ -776,298 +568,19 @@ export function AISensitivityGenerator() {
                   <TabsTrigger value="explanation" className="text-xs md:text-sm">Explanation</TabsTrigger>
                 </TabsList>
                 <TabsContent value="visual" className="space-y-4">
-                  {/* Sensitivity Code (if available) */}
-                  {settings.sensitivityCode && (
-                    <Card className="bg-gradient-to-r from-yellow-500/10 to-amber-500/5 border-yellow-500/30">
-                      <CardHeader className="pb-2 px-3 md:px-6">
-                        <CardTitle className="text-base md:text-lg text-yellow-500 flex items-center">
-                          <Sparkles className="mr-2 h-3 w-3 md:h-4 md:w-4" />
-                          Sensitivity Code
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="px-3 md:px-6">
-                        <div className="flex items-center justify-between bg-black/60 p-2 md:p-3 rounded-md overflow-x-auto">
-                          <code className="text-white font-mono text-xs md:text-sm whitespace-nowrap pr-2">{settings.sensitivityCode}</code>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => copyToClipboard(settings.sensitivityCode || "", "Sensitivity Code")}
-                            className={cn(
-                              "border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10 flex-shrink-0 ml-2",
-                              copySuccess === "Sensitivity Code" && "bg-green-500/20 border-green-500 text-green-500",
-                            )}
-                          >
-                            {copySuccess === "Sensitivity Code" ? (
-                              <CheckCircle className="h-3 w-3 md:h-4 md:w-4" />
-                            ) : (
-                              <Copy className="h-3 w-3 md:h-4 md:w-4" />
-                            )}
-                          </Button>
-                        </div>
-                        <p className="text-xs text-gray-400 mt-2">
-                          Copy this code and import it in BGMI: Settings &gt; Sensitivity &gt; Import Code
-                        </p>
-                      </CardContent>
-                    </Card>
+                  {error && (
+                    <p role="alert" className="rounded-md border border-red-500/50 bg-red-500/10 p-3 text-sm text-red-300">
+                      {error}
+                    </p>
                   )}
-
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Camera Sensitivity */}
-                    <Card className="bg-black/40 border-yellow-500/20 hover:border-yellow-500/40 transition-colors">
-                      <CardHeader className="pb-2 px-3 md:px-6">
-                        <CardTitle className="text-base md:text-lg text-yellow-500">Camera Sensitivity</CardTitle>
-                      </CardHeader>
-                      <CardContent className="px-3 md:px-6">
-                        <div className="space-y-3">
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">Free Look</span>
-                              <span className="font-bold text-white">{settings.camera.freeLook}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.camera.freeLook)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">No Scope</span>
-                              <span className="font-bold text-white">{settings.camera.noScope}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.camera.noScope)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">Red Dot</span>
-                              <span className="font-bold text-white">{settings.camera.redDot}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.camera.redDot)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">2x Scope</span>
-                              <span className="font-bold text-white">{settings.camera.twoX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.camera.twoX)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">3x Scope</span>
-                              <span className="font-bold text-white">{settings.camera.threeX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.camera.threeX)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">4x Scope</span>
-                              <span className="font-bold text-white">{settings.camera.fourX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.camera.fourX)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">6x Scope</span>
-                              <span className="font-bold text-white">{settings.camera.sixX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.camera.sixX)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">8x Scope</span>
-                              <span className="font-bold text-white">{settings.camera.eightX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.camera.eightX)}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    {/* ADS Sensitivity */}
-                    <Card className="bg-black/40 border-yellow-500/20 hover:border-yellow-500/40 transition-colors">
-                      <CardHeader className="pb-2 px-3 md:px-6">
-                        <CardTitle className="text-base md:text-lg text-yellow-500">ADS Sensitivity</CardTitle>
-                      </CardHeader>
-                      <CardContent className="px-3 md:px-6">
-                        <div className="space-y-3">
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">No Scope</span>
-                              <span className="font-bold text-white">{settings.ads.noScope}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.ads.noScope)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">Red Dot</span>
-                              <span className="font-bold text-white">{settings.ads.redDot}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.ads.redDot)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">2x Scope</span>
-                              <span className="font-bold text-white">{settings.ads.twoX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.ads.twoX)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">3x Scope</span>
-                              <span className="font-bold text-white">{settings.ads.threeX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.ads.threeX)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">4x Scope</span>
-                              <span className="font-bold text-white">{settings.ads.fourX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.ads.fourX)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">6x Scope</span>
-                              <span className="font-bold text-white">{settings.ads.sixX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.ads.sixX)}
-                          </div>
-                          <div>
-                            <div className="flex justify-between items-center mb-1">
-                              <span className="text-gray-300">8x Scope</span>
-                              <span className="font-bold text-white">{settings.ads.eightX}%</span>
-                            </div>
-                            {renderSensitivityBar(settings.ads.eightX)}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    {/* Gyroscope Sensitivity (if applicable) */}
+                    <SensitivityCard title="Camera Sensitivity" rows={SCOPES_WITH_FREE_LOOK} values={settings.camera} max={CAMERA_MAX} />
+                    <SensitivityCard title="ADS Sensitivity" rows={SCOPES} values={settings.ads} max={CAMERA_MAX} />
                     {settings.gyro && (
-                      <Card className="bg-black/40 border-yellow-500/20 hover:border-yellow-500/40 transition-colors">
-                        <CardHeader className="pb-2 px-3 md:px-6">
-                          <CardTitle className="text-base md:text-lg text-yellow-500">Gyroscope Sensitivity</CardTitle>
-                        </CardHeader>
-                        <CardContent className="px-3 md:px-6">
-                          <div className="space-y-3">
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">Free Look</span>
-                                <span className="font-bold text-white">{settings.gyro.freeLook}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyro.freeLook, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">No Scope</span>
-                                <span className="font-bold text-white">{settings.gyro.noScope}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyro.noScope, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">Red Dot</span>
-                                <span className="font-bold text-white">{settings.gyro.redDot}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyro.redDot, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">2x Scope</span>
-                                <span className="font-bold text-white">{settings.gyro.twoX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyro.twoX, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">3x Scope</span>
-                                <span className="font-bold text-white">{settings.gyro.threeX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyro.threeX, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">4x Scope</span>
-                                <span className="font-bold text-white">{settings.gyro.fourX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyro.fourX, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">6x Scope</span>
-                                <span className="font-bold text-white">{settings.gyro.sixX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyro.sixX, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">8x Scope</span>
-                                <span className="font-bold text-white">{settings.gyro.eightX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyro.eightX, 400)}
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
+                      <SensitivityCard title="Gyroscope Sensitivity" rows={SCOPES_WITH_FREE_LOOK} values={settings.gyro} max={GYRO_MAX} />
                     )}
-
-                    {/* Gyroscope ADS Sensitivity (if applicable) */}
                     {settings.gyroAds && (
-                      <Card className="bg-black/40 border-yellow-500/20 hover:border-yellow-500/40 transition-colors">
-                        <CardHeader className="pb-2 px-3 md:px-6">
-                          <CardTitle className="text-base md:text-lg text-yellow-500">Gyroscope ADS Sensitivity</CardTitle>
-                        </CardHeader>
-                        <CardContent className="px-3 md:px-6">
-                          <div className="space-y-3">
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">No Scope</span>
-                                <span className="font-bold text-white">{settings.gyroAds.noScope}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyroAds.noScope, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">Red Dot</span>
-                                <span className="font-bold text-white">{settings.gyroAds.redDot}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyroAds.redDot, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">2x Scope</span>
-                                <span className="font-bold text-white">{settings.gyroAds.twoX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyroAds.twoX, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">3x Scope</span>
-                                <span className="font-bold text-white">{settings.gyroAds.threeX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyroAds.threeX, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">4x Scope</span>
-                                <span className="font-bold text-white">{settings.gyroAds.fourX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyroAds.fourX, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">6x Scope</span>
-                                <span className="font-bold text-white">{settings.gyroAds.sixX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyroAds.sixX, 400)}
-                            </div>
-                            <div>
-                              <div className="flex justify-between items-center mb-1">
-                                <span className="text-gray-300">8x Scope</span>
-                                <span className="font-bold text-white">{settings.gyroAds.eightX}%</span>
-                              </div>
-                              {renderSensitivityBar(settings.gyroAds.eightX, 400)}
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
+                      <SensitivityCard title="Gyroscope ADS Sensitivity" rows={SCOPES} values={settings.gyroAds} max={GYRO_MAX} />
                     )}
                   </div>
                 </TabsContent>

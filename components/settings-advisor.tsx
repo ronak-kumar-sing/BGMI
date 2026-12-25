@@ -12,7 +12,7 @@ import { SettingsComparison } from "@/components/settings-comparison"
 import { SettingsInstructions } from "@/components/settings-instructions"
 import { proPlayerSettings } from "@/data/pro-player-settings"
 import { deviceOptimizations } from "@/data/device-optimizations"
-import { generateSettingsCode } from "@/lib/settings-generator"
+import { adjustSettings, ADVISOR_PLAYSTYLES, type Playstyle, type PresetName, type SkillLevel } from "@/lib/advisor"
 import { cn } from "@/lib/utils"
 import { Upload, Mic, Info, ArrowLeft } from "lucide-react"
 import Image from "next/image"
@@ -24,7 +24,6 @@ export function SettingsAdvisor() {
   const [skillLevel, setSkillLevel] = useState("")
   const [proPlayer, setProPlayer] = useState("")
   const [showResults, setShowResults] = useState(false)
-  const [optimizedSettings, setOptimizedSettings] = useState<any>(null)
 
   // Generate device options from device optimizations data
   const deviceOptions = useMemo(() => {
@@ -65,27 +64,6 @@ export function SettingsAdvisor() {
     return groupedDevices;
   }, []);
 
-  const handleGenerateSettings = () => {
-    const baseSettings = { ...proPlayerSettings[proPlayer as keyof typeof proPlayerSettings] }
-
-    const deviceType = getDeviceType(device)
-    const optimizations = deviceOptimizations[deviceType as keyof typeof deviceOptimizations] ||
-      deviceOptimizations["Android"]
-
-    const adjustedSettings = applyPlaystyleAdjustments(baseSettings, playstyle, skillLevel)
-
-    const finalSettings = {
-      ...adjustedSettings,
-      optimizationTips: optimizations,
-      deviceModel: device,
-      deviceType: deviceType,
-      sensitivityCode: generateSettingsCode(adjustedSettings, device),
-    }
-
-    setOptimizedSettings(finalSettings)
-    setShowResults(true)
-  }
-
   const getDeviceType = (deviceName: string) => {
     if (deviceName in deviceOptimizations) {
       return deviceName;
@@ -115,58 +93,21 @@ export function SettingsAdvisor() {
     return "Android";
   }
 
-  const applyPlaystyleAdjustments = (settings: any, playstyle: string, skillLevel: string) => {
-    const adjusted = { ...settings }
-
-    if (playstyle === "gyro-aggressive") {
-      adjusted.gyroScope = "Always On"
-      adjusted.gyro_4x = Number.parseInt(adjusted.gyro_4x) + 20 + "%"
-      adjusted.gyro_red_dot = Number.parseInt(adjusted.gyro_red_dot) + 30 + "%"
-    } else if (playstyle === "gyro-sniper") {
-      adjusted.gyroScope = "Scope On"
-      adjusted.gyro_6x = Number.parseInt(adjusted.gyro_6x) + 10 + "%"
-      adjusted.gyro_8x = Number.parseInt(adjusted.gyro_8x) + 15 + "%"
-    } else if (playstyle === "non-gyro-aggressive") {
-      adjusted.gyroScope = "Off"
-      adjusted.camera_sensitivity = Number.parseInt(adjusted.camera_sensitivity) + 15 + "%"
-      adjusted.ADS_red_dot = Number.parseInt(adjusted.ADS_red_dot) + 20 + "%"
-    } else if (playstyle === "non-gyro-sniper") {
-      adjusted.gyroScope = "Off"
-      adjusted.ADS_6x = Number.parseInt(adjusted.ADS_6x) - 5 + "%"
-      adjusted.ADS_8x = Number.parseInt(adjusted.ADS_8x) - 10 + "%"
-    }
-
-    if (skillLevel === "beginner") {
-      Object.keys(adjusted).forEach((key) => {
-        if (key.includes("ADS_") || key.includes("gyro_")) {
-          const value = Number.parseInt(adjusted[key])
-          if (!isNaN(value)) {
-            adjusted[key] = Math.max(value - 10, 1) + "%"
-          }
-        }
-      })
-    } else if (skillLevel === "advanced") {
-      Object.keys(adjusted).forEach((key) => {
-        if (key.includes("ADS_") || key.includes("gyro_")) {
-          const value = Number.parseInt(adjusted[key])
-          if (!isNaN(value)) {
-            adjusted[key] = Math.min(value + 5, 300) + "%"
-          }
-        }
-      })
-    }
-
-    return adjusted
-  }
-
   const resetForm = () => {
     setDevice("")
     setPlaystyle("")
     setSkillLevel("")
     setProPlayer("")
     setShowResults(false)
-    setOptimizedSettings(null)
   }
+
+  // Only computed once every field is filled in and the user asked for results.
+  const results = showResults
+    ? {
+        settings: adjustSettings(proPlayer as PresetName, playstyle as Playstyle, skillLevel as SkillLevel),
+        tips: deviceOptimizations[getDeviceType(device) as keyof typeof deviceOptimizations] ?? deviceOptimizations.Android,
+      }
+    : null
 
   return (
     <div className="container mx-auto px-4 py-6 md:py-12">
@@ -175,15 +116,14 @@ export function SettingsAdvisor() {
           <Image src="/bgmi-logo.png" alt="BGMI Logo" width={64} height={64} className="object-contain" />
         </div>
         <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white text-center">
-          BGMI Settings <span className="text-yellow-500">Sani</span>
+          BGMI Settings <span className="text-yellow-500">Advisor</span>
         </h1>
         <p className="text-sm md:text-base text-gray-400 mt-2 text-center max-w-2xl px-4">
-          Get personalized sensitivity settings based on pro-player configurations, optimized for your device and
-          playstyle.
+          Adjust a sample sensitivity preset to your play style and skill level, with tips for your device.
         </p>
       </div>
 
-      {!showResults ? (
+      {!results ? (
         <Card className="max-w-3xl mx-auto bg-black/60 border-yellow-500/20">
           <CardHeader className="px-4 py-4 md:px-6 md:py-6">
             <CardTitle className="text-lg md:text-xl text-white">Customise Sensitivity, According To Players</CardTitle>
@@ -266,10 +206,9 @@ export function SettingsAdvisor() {
                         <SelectValue placeholder="Select your playstyle" />
                       </SelectTrigger>
                       <SelectContent className="bg-black border-yellow-500/20">
-                        <SelectItem value="gyro-aggressive" className="text-xs md:text-sm">Gyro - Aggressive</SelectItem>
-                        <SelectItem value="gyro-sniper" className="text-xs md:text-sm">Gyro - Sniper</SelectItem>
-                        <SelectItem value="non-gyro-aggressive" className="text-xs md:text-sm">Non-Gyro - Aggressive</SelectItem>
-                        <SelectItem value="non-gyro-sniper" className="text-xs md:text-sm">Non-Gyro - Sniper</SelectItem>
+                        {Object.entries(ADVISOR_PLAYSTYLES).map(([value, label]) => (
+                          <SelectItem key={value} value={value} className="text-xs md:text-sm">{label}</SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -306,7 +245,7 @@ export function SettingsAdvisor() {
                     <Label className="text-sm md:text-base mb-1">Pro Player Configuration</Label>
                     <div className="relative mt-2 md:mt-4">
                       <div className="flex flex-row flex-nowrap gap-1 md:gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-yellow-500/60 scrollbar-track-black/30 py-2 px-1 bg-black/40 rounded-lg">
-                        {Object.entries(proPlayerSettings).map(([name, player]) => (
+                        {Object.keys(proPlayerSettings).map((name) => (
                           <button
                             type="button"
                             key={name}
@@ -334,10 +273,13 @@ export function SettingsAdvisor() {
           <CardFooter className="flex flex-col sm:flex-row justify-between items-center gap-3 px-4 py-4 md:px-6 md:py-6">
             <div className="flex items-center text-xs text-gray-500 text-center sm:text-left">
               <Info className="h-3 w-3 mr-1 hidden sm:inline" />
-              <span>All settings are based on pro player configurations</span>
+              <span>Sample presets, not verified by the players named</span>
             </div>
             <Button
-              onClick={handleGenerateSettings}
+              onClick={() => {
+                setShowResults(true)
+                window.scrollTo({ top: 0 })
+              }}
               disabled={!device || !playstyle || !skillLevel || !proPlayer}
               className="bg-yellow-500 text-black hover:bg-yellow-600 w-full sm:w-auto text-sm"
             >
@@ -356,23 +298,24 @@ export function SettingsAdvisor() {
 
             <TabsContent value="settings">
               <SettingsDisplay
-                settings={optimizedSettings}
+                settings={results.settings}
+                optimizationTips={results.tips}
                 device={device}
                 proPlayer={proPlayer}
-                playstyle={playstyle}
+                playstyle={playstyle as Playstyle}
               />
             </TabsContent>
 
             <TabsContent value="comparison">
               <SettingsComparison
-                optimizedSettings={optimizedSettings}
-                originalSettings={proPlayerSettings[proPlayer as keyof typeof proPlayerSettings]}
+                optimizedSettings={results.settings}
+                originalSettings={proPlayerSettings[proPlayer as PresetName]}
                 proPlayer={proPlayer}
               />
             </TabsContent>
 
             <TabsContent value="instructions">
-              <SettingsInstructions settings={optimizedSettings} device={device} />
+              <SettingsInstructions device={device} />
             </TabsContent>
           </Tabs>
 
