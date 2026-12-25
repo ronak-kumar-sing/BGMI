@@ -4,38 +4,26 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Button } from "@/components/ui/button"
+import { SettingBar } from "@/components/setting-bar"
+import { ADVISOR_PLAYSTYLES, formatAdvisorSettings, usesGyro, visibleGroups, type Playstyle, type Preset } from "@/lib/advisor"
 import { Copy, CheckCircle2 } from "lucide-react"
 import { useState } from "react"
 
 interface SettingsDisplayProps {
-  settings: any
+  settings: Preset
+  optimizationTips: string[]
   device: string
   proPlayer: string
-  playstyle: string
+  playstyle: Playstyle
 }
 
-export function SettingsDisplay({ settings, device, proPlayer, playstyle }: SettingsDisplayProps) {
+export function SettingsDisplay({ settings, optimizationTips, device, proPlayer, playstyle }: SettingsDisplayProps) {
   const [copied, setCopied] = useState(false)
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(settings.sensitivityCode)
+  const copyToClipboard = async () => {
+    await navigator.clipboard.writeText(formatAdvisorSettings(settings))
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
-  }
-
-  const getPlaystyleLabel = (style: string) => {
-    switch (style) {
-      case "gyro-aggressive":
-        return "Gyro - Aggressive"
-      case "gyro-sniper":
-        return "Gyro - Sniper"
-      case "non-gyro-aggressive":
-        return "Non-Gyro - Aggressive"
-      case "non-gyro-sniper":
-        return "Non-Gyro - Sniper"
-      default:
-        return style
-    }
   }
 
   return (
@@ -47,237 +35,45 @@ export function SettingsDisplay({ settings, device, proPlayer, playstyle }: Sett
               🔫 {proPlayer}'s Settings for {device}
             </CardTitle>
             <Badge variant="outline" className="border-yellow-500 text-yellow-500 self-start md:self-auto">
-              {getPlaystyleLabel(playstyle)}
+              {ADVISOR_PLAYSTYLES[playstyle]}
             </Badge>
           </div>
         </CardHeader>
         <CardContent>
-          <div className="mb-6">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-2">
-              <span className="text-gray-400">Control Code:</span>
-              <div className="flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-md border border-yellow-500/30">
-                <code className="text-yellow-500 font-mono">{settings.sensitivityCode}</code>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="h-6 w-6 rounded-full hover:bg-yellow-500/10"
-                  onClick={copyToClipboard}
-                >
-                  {copied ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-500" />
-                  ) : (
-                    <Copy className="h-4 w-4 text-gray-400" />
-                  )}
-                </Button>
-              </div>
-            </div>
-            <p className="text-xs text-gray-500">
-              This code contains all sensitivity settings. Copy and paste it in BGMI settings.
-            </p>
+          <div className="mb-6 flex flex-wrap items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-yellow-500/50 text-yellow-500 hover:bg-yellow-500/10"
+              onClick={copyToClipboard}
+            >
+              {copied ? <CheckCircle2 className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
+              {copied ? "Copied" : "Copy all values"}
+            </Button>
+            <span className="text-gray-400">Gyroscope:</span>
+            <Badge variant={usesGyro(settings) ? "default" : "destructive"} className={usesGyro(settings) ? "bg-green-600" : ""}>
+              {settings.gyroScope}
+            </Badge>
           </div>
 
           <div className="space-y-6">
-            <div>
-              <h3 className="text-white font-medium mb-3">Camera Sensitivity</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">Camera Sensitivity</span>
-                    <span className="text-yellow-500">{settings.camera_sensitivity}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.camera_sensitivity)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">ADS Sensitivity</span>
-                    <span className="text-yellow-500">{settings.ADS_sensitivity}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.ADS_sensitivity)}%` }}
-                    ></div>
-                  </div>
+            {visibleGroups(settings).map((group, index) => (
+              <div key={group.title}>
+                {index > 0 && <Separator className="bg-gray-800 mb-6" />}
+                <h3 className="text-white font-medium mb-3">{group.title}</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                  {group.keys.map((key) => (
+                    <SettingBar key={key} settingKey={key} value={settings[key]} />
+                  ))}
                 </div>
               </div>
-            </div>
-
-            <Separator className="bg-gray-800" />
-
-            <div>
-              <h3 className="text-white font-medium mb-3">ADS Sensitivity</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">Red Dot / Holographic</span>
-                    <span className="text-yellow-500">{settings.ADS_red_dot}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.ADS_red_dot)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">2x Scope</span>
-                    <span className="text-yellow-500">{settings.ADS_2x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.ADS_2x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">3x Scope</span>
-                    <span className="text-yellow-500">{settings.ADS_3x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.ADS_3x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">4x Scope</span>
-                    <span className="text-yellow-500">{settings.ADS_4x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.ADS_4x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">6x Scope</span>
-                    <span className="text-yellow-500">{settings.ADS_6x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.ADS_6x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">8x Scope</span>
-                    <span className="text-yellow-500">{settings.ADS_8x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.ADS_8x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <Separator className="bg-gray-800" />
-
-            <div>
-              <h3 className="text-white font-medium mb-3">Gyroscope Settings</h3>
-              <div className="mb-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="text-gray-400">Gyroscope:</span>
-                  <Badge
-                    variant={settings.gyroScope === "Off" ? "destructive" : "default"}
-                    className={settings.gyroScope === "Off" ? "" : "bg-green-600"}
-                  >
-                    {settings.gyroScope}
-                  </Badge>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">Red Dot / Holographic</span>
-                    <span className="text-yellow-500">{settings.gyro_red_dot}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.gyro_red_dot)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">2x Scope</span>
-                    <span className="text-yellow-500">{settings.gyro_2x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.gyro_2x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">3x Scope</span>
-                    <span className="text-yellow-500">{settings.gyro_3x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.gyro_3x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">4x Scope</span>
-                    <span className="text-yellow-500">{settings.gyro_4x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.gyro_4x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">6x Scope</span>
-                    <span className="text-yellow-500">{settings.gyro_6x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.gyro_6x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-                <div className="bg-black/40 p-3 rounded-md border border-yellow-500/10">
-                  <div className="flex justify-between mb-1">
-                    <span className="text-gray-400 text-sm">8x Scope</span>
-                    <span className="text-yellow-500">{settings.gyro_8x}</span>
-                  </div>
-                  <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-yellow-500 to-yellow-400 rounded-full"
-                      style={{ width: `${Number.parseInt(settings.gyro_8x)}%` }}
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            ))}
+            {playstyle.startsWith("gyro") && !usesGyro(settings) && (
+              <p className="rounded-md border border-yellow-500/30 bg-yellow-500/10 p-3 text-sm text-gray-200">
+                {proPlayer}&apos;s preset does not use the gyroscope, so it has no gyroscope values. Pick another player
+                for a gyroscope setup.
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -288,7 +84,7 @@ export function SettingsDisplay({ settings, device, proPlayer, playstyle }: Sett
         </CardHeader>
         <CardContent>
           <ul className="space-y-2">
-            {settings.optimizationTips.map((tip: string, index: number) => (
+            {optimizationTips.map((tip, index) => (
               <li key={index} className="flex items-start gap-2">
                 <span className="text-yellow-500 mt-1">•</span>
                 <span className="text-gray-300">{tip}</span>

@@ -4,11 +4,10 @@ import { Info } from "lucide-react"
 import Image from "next/image"
 
 interface SettingsInstructionsProps {
-  settings: any
   device: string
 }
 
-export function SettingsInstructions({ settings, device }: SettingsInstructionsProps) {
+export function SettingsInstructions({ device }: SettingsInstructionsProps) {
   return (
     <div className="space-y-6">
       <Card className="bg-black/60 border-yellow-500/20">
@@ -51,9 +50,10 @@ export function SettingsInstructions({ settings, device }: SettingsInstructionsP
                   3
                 </div>
                 <div>
-                  <h3 className="text-white font-medium mb-1">Access Layout Management</h3>
+                  <h3 className="text-white font-medium mb-1">Enter Each Value</h3>
                   <p className="text-gray-300 text-sm">
-                    Tap on "Layout Management" at the bottom of the sensitivity settings screen.
+                    Set the camera, ADS and gyroscope sliders to the values on the Recommended tab. The copy button there
+                    lets you keep them in a note.
                   </p>
                 </div>
               </div>
@@ -61,19 +61,6 @@ export function SettingsInstructions({ settings, device }: SettingsInstructionsP
               <div className="flex items-start gap-3">
                 <div className="flex items-center justify-center bg-yellow-500 text-black rounded-full w-6 h-6 mt-0.5 flex-shrink-0 font-bold text-sm">
                   4
-                </div>
-                <div>
-                  <h3 className="text-white font-medium mb-1">Import Sensitivity Code</h3>
-                  <p className="text-gray-300 text-sm">
-                    Select "Import" and paste the sensitivity code:{" "}
-                    <span className="text-yellow-500 font-mono">{settings.sensitivityCode}</span>
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <div className="flex items-center justify-center bg-yellow-500 text-black rounded-full w-6 h-6 mt-0.5 flex-shrink-0 font-bold text-sm">
-                  5
                 </div>
                 <div>
                   <h3 className="text-white font-medium mb-1">Apply and Save</h3>
