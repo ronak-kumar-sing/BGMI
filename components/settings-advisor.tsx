@@ -246,7 +246,7 @@ export function SettingsAdvisor() {
                     <Label className="text-sm md:text-base mb-1">Pro Player Configuration</Label>
                     <div className="relative mt-2 md:mt-4">
                       <div className="flex flex-row flex-nowrap gap-1 md:gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-yellow-500/60 scrollbar-track-black/30 py-2 px-1 bg-black/40 rounded-lg">
-                        {Object.entries(proPlayerSettings).map(([name, player]) => (
+                        {Object.keys(proPlayerSettings).map((name) => (
                           <button
                             type="button"
                             key={name}
@@ -277,7 +277,10 @@ export function SettingsAdvisor() {
               <span>Sample presets, not verified by the players named</span>
             </div>
             <Button
-              onClick={() => setShowResults(true)}
+              onClick={() => {
+                setShowResults(true)
+                window.scrollTo({ top: 0 })
+              }}
               disabled={!device || !playstyle || !skillLevel || !proPlayer}
               className="bg-yellow-500 text-black hover:bg-yellow-600 w-full sm:w-auto text-sm"
             >

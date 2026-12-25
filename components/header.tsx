@@ -104,7 +104,7 @@ export function Header() {
 
       {/* Mobile Drawer Menu */}
       {isMenuOpen && (
-        <div className="xl:hidden bg-[#090D16]/98 backdrop-blur-2xl border-b border-amber-500/20 py-5 shadow-2xl animate-in slide-in-from-top-2 duration-200">
+        <div className="xl:hidden bg-[#090D16] backdrop-blur-2xl border-b border-amber-500/20 py-5 shadow-2xl animate-in slide-in-from-top-2 duration-200">
           <nav className="container mx-auto px-5 flex flex-col gap-3 text-sm">
             <div className="grid grid-cols-2 gap-2 pb-2 border-b border-white/10">
               <Link
