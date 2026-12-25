@@ -3,15 +3,11 @@
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, Globe, Sparkles, Sliders, Crosshair, Trophy, Flame, Download, ShieldCheck } from "lucide-react"
+import { Menu, X, Sparkles, Sliders, Crosshair, Trophy, Flame, Download, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [language, setLanguage] = useState("English")
-
-  const languages = ["English", "हिंदी", "தமிழ்", "తెలుగు"]
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
@@ -112,25 +108,6 @@ export function Header() {
           </nav>
 
           <div className="hidden md:flex items-center gap-3">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-slate-300 hover:text-white hover:bg-white/5 border border-white/10 h-8 px-2.5">
-                  <Globe className="h-3.5 w-3.5 text-slate-400" />
-                  {language}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="bg-[#0e1422] border-white/10 text-slate-200">
-                {languages.map((lang) => (
-                  <DropdownMenuItem 
-                    key={lang} 
-                    onClick={() => setLanguage(lang)} 
-                    className="cursor-pointer hover:bg-amber-500/10 hover:text-amber-300 focus:bg-amber-500/10 focus:text-amber-300 text-xs"
-                  >
-                    {lang}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
 
             <Link 
               href="https://play.google.com/store/apps/details?id=com.pubg.imobile&hl=en_IN" 
@@ -241,22 +218,7 @@ export function Header() {
               Community & Clans
             </Link>
 
-            <div className="pt-2 flex items-center justify-between">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="gap-2 text-xs text-slate-300 justify-start px-0 hover:bg-transparent">
-                    <Globe className="h-3.5 w-3.5 text-slate-400" />
-                    Language: <span className="text-amber-400 font-semibold">{language}</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="bg-[#0e1422] border-white/10 text-slate-200">
-                  {languages.map((lang) => (
-                    <DropdownMenuItem key={lang} onClick={() => setLanguage(lang)} className="cursor-pointer text-xs">
-                      {lang}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+            <div className="pt-2 flex items-center justify-end">
 
               <Link 
                 href="https://play.google.com/store/apps/details?id=com.pubg.imobile&hl=en_IN"
