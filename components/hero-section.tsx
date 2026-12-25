@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import gsap from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { Sparkles, Play, Shield, Users, Trophy, Cpu, ChevronDown, Sliders } from "lucide-react"
+import { Sparkles, Play, ChevronDown, Sliders } from "lucide-react"
 import ShinyText from "@/components/reactbits/ShinyText"
 import DecryptedText from "@/components/reactbits/DecryptedText"
 
@@ -165,6 +165,7 @@ export function HeroSection() {
             ></iframe>
             <Button
               onClick={toggleTrailer}
+              aria-label="Close trailer"
               className="absolute top-4 right-4 bg-black/70 hover:bg-amber-500 hover:text-black text-white rounded-full h-10 w-10 p-0 transition-all border border-white/20"
               size="icon"
             >
@@ -180,7 +181,7 @@ export function HeroSection() {
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono font-bold tracking-widest uppercase mb-6 shadow-[0_0_20px_-3px_rgba(255,184,0,0.25)]">
             <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
             <ShinyText
-              text="BGMI ESPORTS & ZERO-RECOIL ADVISOR • v3.5 ACTIVE"
+              text="UNOFFICIAL BGMI FAN PROJECT"
               color="#FFB800"
               shineColor="#FFFFFF"
               speed={2.5}
@@ -207,7 +208,8 @@ export function HeroSection() {
 
           <div ref={contentRef} className="space-y-8">
             <p className="text-base sm:text-lg md:text-xl text-slate-300 max-w-2xl mx-auto font-normal leading-relaxed">
-              India&apos;s ultimate esports destination. Fine-tune recoil with <strong className="text-amber-300 font-semibold">Gemini 2.0 AI</strong>, load verified pro-player sensitivity codes, and unlock the winning meta.
+              Generate a sensitivity setup with <strong className="text-amber-300 font-semibold">Google Gemini</strong>, adjust a sample
+              preset to your play style, and pick a weapon combo.
             </p>
 
             {/* CTAs */}
@@ -246,49 +248,10 @@ export function HeroSection() {
               </Button>
             </div>
 
-            {/* Tactical HUD Statistics Ribbon */}
-            <div className="pt-8 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto">
-              <div className="glass-panel p-4 rounded-xl border border-white/[0.08] hover:border-amber-500/30 transition-all text-center">
-                <div className="flex items-center justify-center gap-1.5 text-amber-400 mb-1">
-                  <Users className="h-4 w-4" />
-                  <span className="text-xs font-mono tracking-wider uppercase text-slate-400">Warriors</span>
-                </div>
-                <div className="text-2xl font-black text-white font-mono">100M+</div>
-                <div className="text-[11px] text-slate-400">Active Players in India</div>
-              </div>
-
-              <div className="glass-panel p-4 rounded-xl border border-white/[0.08] hover:border-amber-500/30 transition-all text-center">
-                <div className="flex items-center justify-center gap-1.5 text-cyan-400 mb-1">
-                  <Cpu className="h-4 w-4" />
-                  <span className="text-xs font-mono tracking-wider uppercase text-slate-400">AI Engine</span>
-                </div>
-                <div className="text-2xl font-black text-white font-mono">Gemini 2.0</div>
-                <div className="text-[11px] text-slate-400">Flash Speed Optimization</div>
-              </div>
-
-              <div className="glass-panel p-4 rounded-xl border border-white/[0.08] hover:border-amber-500/30 transition-all text-center">
-                <div className="flex items-center justify-center gap-1.5 text-amber-400 mb-1">
-                  <Trophy className="h-4 w-4" />
-                  <span className="text-xs font-mono tracking-wider uppercase text-slate-400">Circuit</span>
-                </div>
-                <div className="text-2xl font-black text-white font-mono">₹1.50 Cr</div>
-                <div className="text-[11px] text-slate-400">Total Tournament Pool</div>
-              </div>
-
-              <div className="glass-panel p-4 rounded-xl border border-white/[0.08] hover:border-amber-500/30 transition-all text-center">
-                <div className="flex items-center justify-center gap-1.5 text-emerald-400 mb-1">
-                  <Shield className="h-4 w-4" />
-                  <span className="text-xs font-mono tracking-wider uppercase text-slate-400">Recoil Fix</span>
-                </div>
-                <div className="text-2xl font-black text-white font-mono">99.4%</div>
-                <div className="text-[11px] text-slate-400">Player Accuracy Boost</div>
-              </div>
-            </div>
-
             {/* Scroll indicator */}
             <div className="pt-6 flex justify-center">
               <Link href="/#pro-players" className="flex flex-col items-center gap-1 text-slate-400 hover:text-amber-400 transition-colors text-xs font-mono">
-                <span>EXPLORE PRO PRESETS</span>
+                <span>EXPLORE SAMPLE PRESETS</span>
                 <ChevronDown className="h-4 w-4 animate-bounce text-amber-400" />
               </Link>
             </div>

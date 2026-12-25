@@ -67,7 +67,7 @@ export function WeaponShowcase() {
       ratePct: 88,
       recoilDifficulty: "Ultra Low Recoil • Laser Spray",
       recoilColor: "text-emerald-400",
-      description: "The gold-standard weapon of competitive BGMI. When fully kitted with tactical stock and half grip, it produces virtually zero horizontal drift up to 150m.",
+      description: "The gold-standard weapon of competitive BGMI. When fully kitted with tactical stock and half grip, it stays very steady at medium range.",
       metaTier: "Meta King All-Range",
       attachments: ["Compensator", "Half Grip", "Tactical Stock", "3x/4x Scope"],
     },
@@ -75,7 +75,7 @@ export function WeaponShowcase() {
       name: "AWM",
       ammo: ".300 Magnum",
       category: "Bolt-Action Sniper",
-      image: "/awm-render.png",
+      image: "/awm-render.webp",
       damage: 105,
       damagePct: 100,
       rangePct: 100,
@@ -83,7 +83,7 @@ export function WeaponShowcase() {
       ratePct: 24,
       recoilDifficulty: "Single-Shot Knockout • Airdrop Only",
       recoilColor: "text-cyan-400",
-      description: "The most feared weapon on any battleground. A single headshot knocks any opponent, even through an untouched Level 3 Spetsnaz Helmet.",
+      description: "The most feared weapon on any battleground. A single headshot knocks an opponent, even through a new Level 3 helmet.",
       metaTier: "One-Shot Legend",
       attachments: ["Suppressor SR", "Extended Mag SR", "Cheek Pad", "8x Scope"],
     },
@@ -100,13 +100,13 @@ export function WeaponShowcase() {
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="tactical-badge mb-4">
             <Crosshair className="h-3.5 w-3.5 text-amber-400" />
-            <span>WEAPON TELEMETRY & BALLISTICS</span>
+            <span>WEAPON OVERVIEW</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4">
             Master the <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">Competitive Arsenal</span>
           </h2>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Every millimeter of recoil and bullet velocity counts in competitive lobbies. Inspect ballistics and pair the ideal combo for your playstyle.
+            Compare three popular weapons, then pick a combo for your play style. The bars are rough relative ratings.
           </p>
         </div>
 
@@ -155,7 +155,7 @@ export function WeaponShowcase() {
               {/* Recommended Attachments Pills */}
               <div className="w-full mt-4 pt-4 border-t border-white/[0.06]">
                 <span className="text-[10px] font-mono uppercase text-slate-400 block mb-2 font-bold tracking-wider">
-                  Recommended Pro Attachments
+                  Recommended Attachments
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {currentWeapon.attachments.map((att) => (

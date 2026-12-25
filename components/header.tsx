@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, Sparkles, Sliders, Crosshair, Trophy, Flame, Download, ShieldCheck } from "lucide-react"
+import { Menu, X, Sparkles, Sliders, Crosshair, Flame, Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export function Header() {
@@ -11,28 +11,6 @@ export function Header() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
-      {/* Top Tactical Status Bar */}
-      <div className="bg-[#05070B]/90 backdrop-blur-md border-b border-white/[0.06] text-[11px] font-mono py-1 px-4 hidden sm:block">
-        <div className="container mx-auto flex items-center justify-between text-slate-400">
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              BGMI INDIA SERVERS: 24ms • 100% ONLINE
-            </span>
-            <span className="text-white/20">|</span>
-            <span className="text-slate-300">PATCH 3.5: ICY AMBER META ACTIVE</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1 text-amber-400">
-              <ShieldCheck className="h-3 w-3" />
-              VERIFIED SENSITIVITY ENGINE
-            </span>
-            <span className="text-white/20">|</span>
-            <span className="text-slate-400">ESPORTS CIRCUIT 2025</span>
-          </div>
-        </div>
-      </div>
-
       {/* Main Glass Navigation */}
       <div className="bg-[#090D16]/85 backdrop-blur-xl border-b border-amber-500/20 shadow-[0_4px_30px_rgba(0,0,0,0.5)]">
         <div className="container mx-auto px-4 py-2.5 flex items-center justify-between">
@@ -47,17 +25,11 @@ export function Header() {
               />
             </div>
             <span className="hidden lg:inline-flex px-2 py-0.5 text-[10px] font-bold tracking-widest uppercase bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded">
-              PRO HUB
+              FAN PROJECT
             </span>
           </Link>
 
-          <nav className="hidden xl:flex items-center gap-5 text-sm font-medium">
-            <Link 
-              href="/#features" 
-              className="text-slate-300 hover:text-amber-400 transition-colors py-1"
-            >
-              Features
-            </Link>
+          <nav className="hidden xl:flex items-center gap-5 text-sm font-medium whitespace-nowrap">
             <Link 
               href="/#pro-players" 
               className="text-slate-300 hover:text-amber-400 transition-colors flex items-center gap-1.5 py-1"
@@ -77,19 +49,6 @@ export function Header() {
             >
               <Crosshair className="h-3.5 w-3.5 text-amber-400" />
               Gun Combos
-            </Link>
-            <Link 
-              href="/#tournaments" 
-              className="text-slate-300 hover:text-amber-400 transition-colors flex items-center gap-1.5 py-1"
-            >
-              <Trophy className="h-3.5 w-3.5 text-amber-400" />
-              Tournaments
-            </Link>
-            <Link 
-              href="/#community" 
-              className="text-slate-300 hover:text-amber-400 transition-colors py-1"
-            >
-              Community
             </Link>
             <Link
               href="/settings-advisor"
@@ -134,6 +93,8 @@ export function Header() {
               size="icon" 
               className="text-slate-200 hover:text-amber-400 hover:bg-white/5 h-9 w-9" 
               onClick={() => setIsMenuOpen(!isMenuOpen)}
+              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMenuOpen}
             >
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
@@ -173,7 +134,6 @@ export function Header() {
                 <Flame className="h-4 w-4 text-amber-400" />
                 Pro Players Sensitivity
               </span>
-              <span className="text-[10px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-mono">NEW</span>
             </Link>
 
             <Link
@@ -191,31 +151,6 @@ export function Header() {
               onClick={() => setIsMenuOpen(false)}
             >
               Weapon Arsenal
-            </Link>
-
-            <Link
-              href="/#tournaments"
-              className="text-slate-200 hover:text-amber-400 transition-colors py-2 flex items-center gap-2 border-b border-white/[0.04]"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              <Trophy className="h-4 w-4 text-amber-400" />
-              Tournaments & Esports
-            </Link>
-
-            <Link
-              href="/#features"
-              className="text-slate-200 hover:text-amber-400 transition-colors py-2 border-b border-white/[0.04]"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Features
-            </Link>
-
-            <Link
-              href="/#community"
-              className="text-slate-200 hover:text-amber-400 transition-colors py-2"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Community & Clans
             </Link>
 
             <div className="pt-2 flex items-center justify-end">

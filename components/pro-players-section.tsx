@@ -4,7 +4,8 @@ import { useState } from "react"
 import Link from "next/link"
 import { proPlayerSettings } from "@/data/pro-player-settings"
 import { Button } from "@/components/ui/button"
-import { Copy, Check, Sliders, Flame, Shield, Compass, Smartphone, Zap } from "lucide-react"
+import { GYRO_MAX } from "@/lib/sensitivity-options"
+import { Copy, Check, Sliders, Flame, Shield, Compass, Smartphone } from "lucide-react"
 import SpotlightCard from "@/components/reactbits/SpotlightCard"
 import DecryptedText from "@/components/reactbits/DecryptedText"
 
@@ -12,49 +13,10 @@ export function ProPlayersSection() {
   const [copiedCode, setCopiedCode] = useState<string | null>(null)
   const [selectedFilter, setSelectedFilter] = useState<string>("All")
 
-  // Prominent featured players with metadata
-  const featuredPlayers = [
-    {
-      name: "Jonathan",
-      role: "Assaulter / IGL",
-      team: "GodLike Esports",
-      playstyle: "Aggressive Spray Master",
-      device: "iPhone 15 Pro Max",
-      badge: "MVP of India",
-      highlight: "Legendary 2-finger to 4-finger full gyro spray control",
-      ...proPlayerSettings.Jonathan,
-    },
-    {
-      name: "Scout",
-      role: "Flanker / Scout",
-      team: "Team XSpark",
-      playstyle: "Precision DMR & M416 Laser",
-      device: "iPhone 15 Pro Max",
-      badge: "BGIS Champion",
-      highlight: "Unmatched 3x & 4x M416 long-range laser sprays",
-      ...proPlayerSettings.Scout,
-    },
-    {
-      name: "iFerg",
-      role: "Fragger",
-      team: "Content Creator",
-      playstyle: "Fast Reflex Aggressive",
-      device: "iPad Pro M2",
-      badge: "Global Legend",
-      highlight: "Optimized large screen 4-finger claw gyro response",
-      ...proPlayerSettings.iFerg,
-    },
-    {
-      name: "Hanzu",
-      role: "Close Combat",
-      team: "Competitive Pro",
-      playstyle: "Extreme Close Range Jiggle",
-      device: "ROG Phone 8 Pro",
-      badge: "Claw Master",
-      highlight: "6-finger claw lightning fast jiggle and crouch-shot",
-      ...proPlayerSettings.Hanzu,
-    },
-  ]
+  const featuredPlayers = (["Jonathan", "Scout", "iFerg", "Hanzu"] as const).map((name) => ({
+    name,
+    ...proPlayerSettings[name],
+  }))
 
   const handleCopy = (name: string, code: string) => {
     navigator.clipboard.writeText(code)
@@ -78,13 +40,14 @@ export function ProPlayersSection() {
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="tactical-badge mb-4">
             <Flame className="h-3.5 w-3.5 text-amber-400" />
-            <span>VERIFIED TOURNAMENT METAS</span>
+            <span>SAMPLE PRESETS</span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-4">
             Pro Player <span className="bg-gradient-to-r from-amber-400 to-yellow-300 bg-clip-text text-transparent">Sensitivity Presets</span>
           </h2>
           <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Directly copy authentic sensitivity codes calibrated by India&apos;s tier-1 esports athletes or load them into our advisor to customize for your specific phone.
+            Sample sensitivity presets labelled with well known players. The players have not verified them, so test the
+            values in the training ground before you rely on them.
           </p>
 
           {/* Filter Pills */}
@@ -115,16 +78,6 @@ export function ProPlayersSection() {
             >
               {/* Card Header */}
               <div className="p-5 border-b border-white/[0.06] bg-gradient-to-b from-white/[0.04] to-transparent">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-mono font-bold uppercase px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                    {player.team}
-                  </span>
-                  <span className="text-[11px] font-mono text-cyan-400 flex items-center gap-1">
-                    <Zap className="h-3 w-3" />
-                    {player.badge}
-                  </span>
-                </div>
-
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500/30 to-amber-600/10 border border-amber-500/40 flex items-center justify-center font-black text-xl text-amber-300 shadow-inner">
                     {player.name.charAt(0)}
@@ -140,13 +93,10 @@ export function ProPlayersSection() {
                         encryptedClassName="text-xl font-bold text-amber-500/70 font-mono"
                       />
                     </h3>
-                    <p className="text-xs text-slate-400">{player.role}</p>
+                    <p className="text-xs text-slate-400">Sample preset</p>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-300 mt-3 italic line-clamp-2">
-                  &ldquo;{player.highlight}&rdquo;
-                </p>
               </div>
 
               {/* Spec Badges */}
@@ -177,7 +127,7 @@ export function ProPlayersSection() {
                   <div className="w-full bg-slate-800/80 rounded-full h-1.5 overflow-hidden">
                     <div 
                       className="bg-amber-400 h-full rounded-full" 
-                      style={{ width: `${Math.min(parseInt(player.ADS_red_dot) || 100, 100)}%` }}
+                      style={{ width: `${Math.min(parseInt(player.ADS_red_dot), 100)}%` }}
                     ></div>
                   </div>
 
@@ -188,7 +138,7 @@ export function ProPlayersSection() {
                   <div className="w-full bg-slate-800/80 rounded-full h-1.5 overflow-hidden">
                     <div 
                       className="bg-cyan-400 h-full rounded-full" 
-                      style={{ width: `${Math.min(((parseInt(player.gyro_3x) || 200) / 300) * 100, 100)}%` }}
+                      style={{ width: `${Math.min((parseInt(player.gyro_3x) / GYRO_MAX) * 100, 100)}%` }}
                     ></div>
                   </div>
                 </div>
@@ -196,7 +146,7 @@ export function ProPlayersSection() {
                 {/* Sensitivity Code Box */}
                 <div className="bg-black/60 rounded-xl p-3 border border-amber-500/25 flex items-center justify-between gap-2">
                   <div className="overflow-hidden">
-                    <span className="text-[10px] text-amber-400 uppercase font-mono block font-bold">Cloud Code</span>
+                    <span className="text-[10px] text-amber-400 uppercase font-mono block font-bold">Sample code</span>
                     <span className="text-xs font-mono font-extrabold text-slate-100 tracking-wider truncate block">
                       {player.sensitivityCode}
                     </span>
@@ -248,8 +198,8 @@ export function ProPlayersSection() {
               <Shield className="h-5 w-5" />
             </div>
             <div>
-              <h4 className="text-white font-bold text-base">Want a 100% custom calibration for your phone?</h4>
-              <p className="text-slate-400 text-xs">Our AI analyzes your specific screen size, touch sampling rate, and gyroscope latency.</p>
+              <h4 className="text-white font-bold text-base">Want a setup for your own phone?</h4>
+              <p className="text-slate-400 text-xs">Google Gemini suggests one from your device name, play style and finger layout.</p>
             </div>
           </div>
           <Link href="/ai-sensitivity">

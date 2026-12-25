@@ -5,7 +5,7 @@ import { Footer } from "@/components/footer"
 
 export const metadata: Metadata = {
   title: "Settings Advisor | BGMI Device & Pro Sensitivity Matcher",
-  description: "Generate customized BGMI sensitivity and graphics settings tailored to your specific smartphone hardware and grip layout.",
+  description: "Adjust a sample BGMI sensitivity preset to your play style and skill level, with tips for your phone.",
 }
 
 export default function SettingsAdvisorPage() {

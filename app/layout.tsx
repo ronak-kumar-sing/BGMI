@@ -5,24 +5,13 @@ import { ThemeProvider } from "@/components/theme-provider"
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://bgmi-vert.vercel.app"),
-  title: "BGMI India | Esports Hub, AI Sensitivity & Pro Advisor",
+  title: "BGMI Settings Advisor | Unofficial fan project",
   description:
-    "Official Battlegrounds Mobile India resource portal. Calibrate zero-recoil sensitivity with Gemini 2.0 AI, load pro player codes, inspect ballistics, and access the national tournament circuit.",
-  keywords: [
-    "BGMI",
-    "Battlegrounds Mobile India",
-    "BGMI sensitivity",
-    "Jonathan sensitivity code",
-    "Scout sensitivity",
-    "AI sensitivity generator",
-    "BGIS 2025",
-    "BGMI gun combo",
-  ],
-  authors: [{ name: "BGMI India Team" }],
+    "Unofficial BGMI fan project. Generate a sensitivity setup with Google Gemini, adjust a sample preset to your play style, and pick a weapon combo.",
+  keywords: ["BGMI", "Battlegrounds Mobile India", "BGMI sensitivity", "AI sensitivity generator", "BGMI gun combo"],
   openGraph: {
-    title: "BGMI India | Esports Hub & AI Sensitivity Advisor",
-    description:
-      "Dominate the battlegrounds with Gemini 2.0 AI sensitivity calibration, pro player configurations, and weapon combo analyzers.",
+    title: "BGMI Settings Advisor",
+    description: "Sensitivity setups and weapon combos for BGMI. Unofficial fan project.",
     type: "website",
     locale: "en_IN",
     images: [
